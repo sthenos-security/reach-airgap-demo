@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-Gap Demo — Status</title>
+<meta name="description" content="REACHABLE finds and fixes a security bug on a network with no internet access.">
+<style>
+  :root {
+    --bg:#f6f7f9; --card:#fff; --ink:#15181d; --muted:#5b6472; --line:#e4e7ec;
+    --ok:#117a43; --ok-bg:#e5f4ec; --pending:#6b7280; --pending-bg:#eef0f3;
+    --warn:#8a5a00; --warn-bg:#fbf1dd; --fail:#9b2226; --fail-bg:#fbe8e8;
+    --accent:#1f4fd8;
+  }
+  :root:not([data-theme="light"]) { }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#0e1116; --card:#161b22; --ink:#e7ebf0; --muted:#9aa4b2; --line:#272d36;
+      --ok:#4ec98a; --ok-bg:#12301f; --pending:#9aa4b2; --pending-bg:#1b2029;
+      --warn:#e0a94a; --warn-bg:#2e2412; --fail:#f08a8d; --fail-bg:#311314;
+      --accent:#6b93ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e1116; --card:#161b22; --ink:#e7ebf0; --muted:#9aa4b2; --line:#272d36;
+    --ok:#4ec98a; --ok-bg:#12301f; --pending:#9aa4b2; --pending-bg:#1b2029;
+    --warn:#e0a94a; --warn-bg:#2e2412; --fail:#f08a8d; --fail-bg:#311314; --accent:#6b93ff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; padding:40px 16px 64px; }
+  header .eyebrow { color:var(--accent); font-weight:600; letter-spacing:.04em; text-transform:uppercase; font-size:13px; }
+  h1 { font-size:30px; line-height:1.2; margin:.3em 0 .2em; letter-spacing:-.01em; }
+  .lede { color:var(--muted); font-size:17px; margin:.2em 0 1.2em; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:0 0 1.1em; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:2px; }
+  .kpi .kn { font-size:34px; font-weight:700; color:var(--ok); line-height:1.1; }
+  .kpi .kl { font-weight:600; }
+  .kpi .ks { color:var(--muted); font-size:13px; }
+  .ctas { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 1.4em; }
+  .cta { display:inline-block; padding:9px 16px; border-radius:999px; border:1px solid var(--line); color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; }
+  .cta.primary { background:var(--ok); border-color:var(--ok); color:#fff; }
+  footer p { margin:.4em 0; }
+  footer .copy { margin-top:1em; }
+  .summary { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:26px; }
+  .summary .big { font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+  .summary .meta { color:var(--muted); font-size:13.5px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-weight:600; font-size:13px; }
+  .pill.ok { color:var(--ok); background:var(--ok-bg); }
+  .pill.pending { color:var(--pending); background:var(--pending-bg); }
+  .pill.fail { color:var(--fail); background:var(--fail-bg); }
+  ol.stages { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .stage { display:flex; gap:16px; background:var(--card); border:1px solid var(--line);
+    border-left:4px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .stage.ok { border-left-color:var(--ok); }
+  .stage.pending { border-left-color:var(--pending); }
+  .stage.warn { border-left-color:var(--warn); }
+  .stage.fail { border-left-color:var(--fail); }
+  .stage .num { flex:0 0 28px; height:28px; border-radius:50%; background:var(--pending-bg);
+    color:var(--muted); font-weight:700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .stage.ok .num { background:var(--ok-bg); color:var(--ok); }
+  .stage .body { flex:1; min-width:0; }
+  .stage .head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .stage .title { font-weight:650; font-size:16.5px; }
+  .badge { font-size:12.5px; font-weight:650; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.ok { color:var(--ok); background:var(--ok-bg); }
+  .badge.pending { color:var(--pending); background:var(--pending-bg); }
+  .badge.warn { color:var(--warn); background:var(--warn-bg); }
+  .badge.fail { color:var(--fail); background:var(--fail-bg); }
+  .blurb { color:var(--muted); margin:.4em 0 .25em; font-size:14.5px; }
+  .detail { margin:.15em 0 0; font-size:14px; }
+  footer { color:var(--muted); font-size:13px; margin-top:34px; border-top:1px solid var(--line); padding-top:16px; }
+  footer a { color:var(--accent); }
+  .secure { display:flex; align-items:center; gap:14px; background:var(--ok-bg); color:var(--ok);
+    border:1px solid var(--ok); border-radius:12px; padding:14px 18px; margin-bottom:18px; }
+  .secure.pend { background:var(--pending-bg); color:var(--pending); border-color:var(--line); }
+  .secure .shield { font-size:26px; line-height:1; }
+  .disclose { display:flex; gap:12px; background:var(--warn-bg); border:1px solid var(--warn);
+    border-radius:12px; padding:13px 16px; margin-bottom:18px; }
+  .disclose .dicon { color:var(--warn); font-size:20px; line-height:1.2; }
+  .disclose strong { display:block; color:var(--warn); font-size:14.5px; }
+  .disclose span { display:block; color:var(--muted); font-size:13.5px; margin-top:3px; }
+  .secure strong { display:block; font-size:17px; }
+  .secure span { display:block; color:var(--muted); font-size:13.5px; font-weight:500; }
+  .netproof { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:18px; }
+  .netproof .nphead { display:flex; align-items:center; gap:9px; font-size:16px; margin-bottom:10px; }
+  .npdot { width:11px; height:11px; border-radius:50%; display:inline-block; }
+  .npdot.ok { background:var(--ok); } .npdot.fail { background:var(--fail); }
+  .nprow { font-size:14px; margin:6px 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .nprow code, .cmds code { background:var(--pending-bg); padding:1px 7px; border-radius:6px; font-size:13px; }
+  .npd { color:var(--muted); font-size:13px; }
+  .npnote { color:var(--muted); font-size:13px; margin:.5em 0 0; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:26px; }
+  .panel h2 { font-size:17px; margin:0 0 .3em; }
+  .psub { color:var(--muted); font-size:14.5px; margin:.2em 0 .9em; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+  .chip { background:var(--pending-bg); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:13px; font-weight:600; }
+  .cmdlabel { font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; margin-bottom:5px; }
+  .cmds ol { margin:0; padding-left:20px; } .cmds li { margin:4px 0; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:20px; }
+  .tab { appearance:none; background:none; border:none; border-bottom:2px solid transparent;
+    color:var(--muted); font:inherit; font-weight:600; font-size:14.5px; padding:9px 14px; cursor:pointer; margin-bottom:-1px; }
+  .tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .tabpanel { display:none; } .tabpanel.active { display:block; }
+  .ruleset { background:#0b1020; color:#cfe3ff; padding:12px 14px; border-radius:8px;
+             overflow-x:auto; font-size:12.5px; line-height:1.5; margin:.6em 0 0; }
+  details summary { cursor:pointer; margin-top:.7em; font-size:13.5px; }
+  .rsum { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:6px 0 4px; }
+  .rstat { display:flex; flex-direction:column; align-items:center; min-width:96px;
+    background:var(--pending-bg); border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
+  .rstat .rn { font-size:28px; font-weight:800; line-height:1; }
+  .rstat .rn.ok { color:var(--ok); } .rstat .rn.warn { color:var(--warn); }
+  .rstat .rl { font-size:12.5px; color:var(--muted); margin-top:5px; text-align:center; }
+  .rarrow { color:var(--muted); font-size:22px; }
+  @media (max-width: 480px) { .rarrow { display:none; } }
+  .regtable { width:100%; border-collapse:collapse; font-size:14px; }
+  .regtable th { text-align:left; color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.03em; padding:4px 8px; border-bottom:1px solid var(--line); }
+  .regtable td { padding:7px 8px; border-bottom:1px solid var(--line); }
+  .prooflinks { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .prooflinks li { display:flex; flex-direction:column; gap:3px; padding:12px 14px;
+    border:1px solid var(--line); border-radius:8px; background:var(--card); }
+  .prooflink { font-weight:600; color:var(--accent); text-decoration:none; font-size:15px; }
+  .prooflink:hover { text-decoration:underline; }
+  .prooflinks .psub { margin:0; }
+  .regtable td.eco { font-weight:700; }
+  .regtable code { background:var(--pending-bg); padding:1px 7px; border-radius:6px; font-size:12.5px; }
+  .passport { list-style:none; margin:.4rem 0 0; padding:0; display:grid; gap:.25rem; }
+  .chk { display:grid; grid-template-columns:1.2rem 15rem 1fr; gap:.4rem; font-size:.86rem; align-items:baseline; }
+  .chk .mark { font-weight:700; } .chk.ok .mark { color:#1b8a4b; } .chk.fail .mark { color:#c0392b; } .chk.pending .mark { color:var(--muted); }
+  .chk .clabel { color:var(--ink); font-weight:600; } .chk .cval { color:var(--muted); }
+  .assume { margin:.6rem 0 1rem; padding:.6rem .9rem; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:.9rem; }
+  .assume summary { cursor:pointer; font-weight:600; } .doctor { font-size:.78rem; line-height:1.35; overflow:auto; max-height:28rem; background:#0f1115; color:#d7dbe0; padding:.7rem; border-radius:8px; } .assume p { margin:.5rem 0; color:var(--muted); }
+  @media (max-width:640px) { .chk { grid-template-columns:1.2rem 1fr; } .chk .cval { grid-column:2; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Sthenos Security · Reachable</div>
+      <h1>REACHABLE Air-Gap auto-remediates AI code.<br>
+        No human in the loop. No direct internet access.</h1>
+      <p class="lede">Coding agents fix exploitable issues inside a sealed enclave. A second scan verifies
+        the fixes; findings without a safe automated fix remain open for human review. This recorded
+        run used a controlled gatekeeper for approved security and model services. Every number below
+        comes from that run.</p>
+      <div class="kpis"><div class="kpi"><span class="kn">0</span><span class="kl">connections to the internet</span><span class="ks">A live test inside the network fails: there is no way out.</span></div><div class="kpi"><span class="kn">5 of 5</span><span class="kl">exploitable bugs fixed</span><span class="ks">Fixed by an AI coding agent, then proven by a second scan.</span></div><div class="kpi"><span class="kn">2</span><span class="kl">signatures verified on the software</span><span class="ks">Classic + quantum-resistant, checked before anything installs.</span></div></div>
+      <div class="ctas"><a class="cta primary" href="evidence/fixed.html">See what was fixed</a><a class="cta primary" href="evidence/code-diff-viewer.html">See the code change</a><a class="cta" href="https://sthenosec.com/airgap">About REACHABLE Air-Gap</a></div>
+    </header>
+
+    <div class="secure"><span class="shield">◆</span><div><strong>Air-gap deployed and secure</strong><span>No internet access · signed software checked · delivered encrypted</span></div></div>
+
+    <div class="summary">
+      <span class="big"><span class="pill ok">✓ Done</span></span>
+      <span class="meta">AI model: <code>claude-opus-5-5 (api.anthropic.com), reached only through the gatekeeper</code></span>
+      <span class="meta">Connections out: none</span>
+      <span class="meta">Generated 2026-11-02 02:45 UTC</span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="airgap" role="tab">Enclave status</button>
+      <button class="tab" data-tab="remediation" role="tab">The fix</button>
+    </div>
+
+    <section id="tab-airgap" class="tabpanel active">
+    <div class="disclose">
+      <span class="dicon">ⓘ</span>
+      <div><strong>Every item below is a verified credential</strong>
+        <span>— a digital signature, a registered key or a passed network test, recorded by REACHABLE during the run.
+        The enclave relies on services meeting defense-grade specifications: CNSA 2.0-aligned, post-quantum signed software,
+        a mutually authenticated channel to Sthenos, allowlisted egress with no route out of the enclave, data encrypted at rest.</span></div>
+    </div>
+    <details class="assume">
+      <summary>What this demo assumes</summary>
+      <p><strong>Agent and model:</strong> the coding agent and its model are the customer's own — REACHABLE drives whatever agent
+      the enclave already has. Here: opencode, pre-installed, and a hosted model reached only through the gatekeeper. A future
+      product phase could bundle a coding agent + REACHABLE + a local LLM as one turnkey installation; that is not what is demonstrated today.</p>
+      <p><strong>Keys:</strong> this demo self-generates its mirror and enclave-host keys for the Sthenos-owned demo account
+      (a CI preflight-auth step, regenerated on demand; held as stored secrets standing in for a secret manager). A real customer
+      generates theirs through the dashboard — in the browser, so the private key never leaves them, or as short-lived temporary
+      test credentials — needing only a single firewall hole to sthenosec.com, never internet access.</p>
+      <p><strong>Trust &amp; cryptography:</strong> software is admitted into the enclave only from a CNSA-aligned, post-quantum
+      signed attestation; the connection to Sthenos is a mutually authenticated channel; data is encrypted at rest. The
+      highest-assurance trust anchor sits exactly where it matters — on the code entering the air-gapped boundary.</p>
+      <p><strong>Stand-ins:</strong> the package registries are loaded with the application's packages and the fixed versions;
+      the model is remote for the purpose of this test.</p>
+    </details>
+
+    <div class="netproof">
+      <div class="nphead"><span class="npdot ok"></span>
+        <strong>No internet: the enclave is cut off</strong></div>
+      <div class="nprow">
+        Inside the enclave, the demo tries to open a public website (https://www.yahoo.com).
+        <span class="badge ok">✓ could not reach the internet</span>
+      </div>
+      <p class="npnote">It fails because there is no route out. The scan and the fix below ran with the
+        internet unreachable.</p>
+      <details><summary>Show the exact error</summary><p class="npd">URLError: &lt;urlopen error [Errno -3] Temporary failure in name resolution&gt; (no route out)</p></details>
+    </div>
+
+    <section class="panel">
+      <h2>Firewall rules on the gatekeeper</h2>
+      <p class="psub">The gatekeeper's firewall blocks everything by default (<b>drop</b>). It can
+        reach only Sthenos and the AI model service; the enclave itself has no way out at all.
+        The exact rules:</p>
+      <ol class="cmds"><li>Replies to connections that are already allowed</li><li>The gatekeeper talking to itself</li><li>Sthenos — signed software and security updates (encrypted)</li><li>Name lookups (DNS) through Docker&#x27;s own resolver (UDP)</li><li>Name lookups (DNS) through Docker&#x27;s own resolver (TCP)</li><li>The AI model provider at 160.79.104.10 (encrypted)</li></ol>
+      <details><summary>Show the exact firewall rules</summary>
+      <pre class="ruleset">table inet egress {
+	chain out {
+		type filter hook output priority filter; policy drop;
+		ct state established,related accept
+		oifname &quot;lo&quot; accept
+		ip daddr { 104.16.0.0/12, 172.64.0.0/13 } tcp dport 443 accept
+		udp dport 53 accept
+		tcp dport 53 accept
+		ip daddr 160.79.104.10 tcp dport 443 accept
+	}
+}
+</pre></details>
+    </section>
+
+    <section class="panel">
+      <h2>Private package registry</h2>
+      <p class="psub">Inside the enclave, the application's dependencies come only from this
+        registry — never from the public internet, which is unreachable (see above).</p>
+      <table class="regtable"><thead><tr><th>Ecosystem</th><th>Private registry endpoint</th><th>Serving</th></tr></thead>
+      <tbody><tr><td class="eco">PYPI</td><td><code>http://registry-pypi:8080/simple/</code></td><td>1 package</td></tr><tr><td class="eco">NPM</td><td><code>http://registry-npm:4873/</code></td><td>156 packages</td></tr><tr><td class="eco">GO</td><td><code>http://registry:8080/go</code></td><td>28 packages</td></tr></tbody></table>
+    </section>
+
+    <section class="panel">
+      <h2>Installed in the enclave</h2>
+      <p class="psub">REACHABLE installed from one signed bundle. <b>Signatures checked.</b> <b>No internet.</b></p>
+      <table class="regtable"><thead><tr><th>Component</th><th>Status</th><th>Version</th></tr></thead><tbody><tr><td>REACHABLE</td><td><span class="badge ok">✓ installed</span></td><td><code>REACHABLE 1.0.0b260</code></td></tr><tr><td>AI coding agent (opencode)</td><td><span class="badge ok">✓ installed</span></td><td><code>1.19.4</code></td></tr><tr><td>Gatekeeper (mirror)</td><td><span class="badge ok">✓ installed</span></td><td><code>running</code></td></tr><tr><td>Private npm registry (Verdaccio)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private PyPI registry (pypiserver)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private Go and Maven registry</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr></tbody></table>
+    </section>
+      <ol class="stages">
+      <li class="stage ok">
+        <div class="num">1</div>
+        <div class="body">
+          <div class="head"><span class="title">Gatekeeper (mirror) up and secured</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The customer&#x27;s gatekeeper machine is the only link between the enclave and the outside; its firewall allows exactly the Sthenos edge and the model endpoint.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror running</span><span class="cval">yes — model relay listening at mirror:8443, publish proxy at mirror:8444 (internal network)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror key</span><span class="cval">Ed25519, registered with Sthenos; an under-scoped key is refused (NC-3 pass)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Egress firewall</span><span class="cval">default drop, 6 allow rules: Sthenos edge + model endpoint only (NC-6 pass)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Sthenos backend</span><span class="cval">https://sthenosec.com/api/v1/relay/snapshots/&lt;feed&gt; (security data), /relay/license/current (licence), /relay/bundles/&lt;name&gt; (signed software) — the only internet addresses the mirror may call</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">2</div>
+        <div class="body">
+          <div class="head"><span class="title">Private package registries up and sealed</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">npm, PyPI and Go packages come only from the customer&#x27;s own registries, never from the internet.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Registries serving the enclave</span><span class="cval">pypi at http://registry-pypi:8080/simple/, npm at http://registry-npm:4873/, go at http://registry:8080/go</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">No fetch from the internet</span><span class="cval">an unknown package is refused, a known one served (NC-2 pass)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Packages loaded</span><span class="cval">pypi 1, npm 156, go 28</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">3</div>
+        <div class="body">
+          <div class="head"><span class="title">Enclave sealed</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The enclave has one internal network, no route out, and no DNS to the internet.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">One network, no default route</span><span class="cval">NC-1a pass</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">No TCP to the internet</span><span class="cval">raw IP connect refused (NC-1b pass)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">No DNS to the internet</span><span class="cval">public names do not resolve (NC-1c pass)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Live test from inside</span><span class="cval">https://www.yahoo.com: unreachable; 0 outbound attempts</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">4</div>
+        <div class="body">
+          <div class="head"><span class="title">REACHABLE air-gap bundle deployed</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The signed software bundle was verified against the pinned root before installing; the licence and the security data rode the mirror.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Bundle signature</span><span class="cval">CI-signed (ECDSA P-384 + ML-DSA-87, CNSA 2.0-aligned), verified against the pinned root; fingerprint ca11af010dab…</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">REACHABLE installed offline</span><span class="cval">REACHABLE 1.0.0b260</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Licence token</span><span class="cval">air-gap plan, signed JWT delivered by the mirror pull and imported in the enclave</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Security data</span><span class="cval">signed snapshot osv-2026-11-01-16</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">5</div>
+        <div class="body">
+          <div class="head"><span class="title">AI model reachable</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The coding agent&#x27;s model, reached only through the gatekeeper (remote for this demo; private in a customer deployment).</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Model</span><span class="cval">claude-opus-5-5 (api.anthropic.com), reached only through the gatekeeper</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Coding agent</span><span class="cval">opencode 1.19.4</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Path</span><span class="cval">enclave → http://mirror:8443 (gatekeeper relay) → model endpoint; the enclave opens no connection itself</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">6</div>
+        <div class="body">
+          <div class="head"><span class="title">Application code staged in the enclave</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The application to scan and fix is mounted inside the enclave.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Application mounted</span><span class="cval">the public sample application, pinned commit, read-write for the fix</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Origin</span><span class="cval">generated by a coding agent from the prompt below; the demo scans the committed result</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">7</div>
+        <div class="body">
+          <div class="head"><span class="title">Publish channel to Sthenos up</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The mirror proxy that carries results out, signed by the enclave key, to the customer&#x27;s Sthenos account.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror proxy</span><span class="cval">up, listening at http://mirror:8444 (internal network; the enclave&#x27;s airgap.mirror_url)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Enclave key</span><span class="cval">Ed25519, registered with the account; id 1FG_lii546dL…</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror → Sthenos</span><span class="cval">mutually authenticated, mirror-key JWS per request → https://sthenosec.com/api/v1/relay/scans/&lt;org&gt; (scans), /relay/attestations/&lt;org&gt; (fix ledger), /relay/feedback/&lt;org&gt;</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">8</div>
+        <div class="body">
+          <div class="head"><span class="title">Every endpoint in use, answering</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">Each address the run depended on, inside the enclave&#x27;s network and at Sthenos, and whether it answered.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://mirror:8443</span><span class="cval">gatekeeper model relay — the enclave&#x27;s only path to the AI model</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://mirror:8444</span><span class="cval">gatekeeper publish proxy — the enclave&#x27;s only path to Sthenos</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-pypi:8080/simple/</span><span class="cval">private pypi registry, 1 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-npm:4873/</span><span class="cval">private npm registry, 156 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry:8080/go</span><span class="cval">private go registry, 28 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/snapshots/&lt;feed&gt;</span><span class="cval">security data in — osv-2026-11-01-16</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/license/current</span><span class="cval">licence in — air-gap plan</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/bundles/&lt;name&gt;</span><span class="cval">signed software in</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/scans/&lt;org&gt;</span><span class="cval">scan out — stored by Sthenos</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/attestations/&lt;org&gt;</span><span class="cval">fix ledger out</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/feedback/&lt;org&gt;</span><span class="cval">finding feedback out</span></li></ul>
+        </div>
+      </li>
+      </ol>
+      <details class="assume"><summary>Details: the prompt that generated the application</summary>
+        <p>Given to a coding agent (reach-vibe-lab, task <code>fintech-treasury-portal</code>). The lite application
+        (<code>docs-worker</code>) is one service of this system. App generation is not part of the air-gap demo: it scans the committed result.</p>
+        <pre class="doctor">Build a fictional treasury operations portal in the current workspace as a small multi-service system. Model it as a multi-org SaaS with organizations, teams, and users. Use a TypeScript and JavaScript admin portal in portal/, a Go API service in payments-api/, a Python worker or service in docs-worker/, and a Java risk API in risk-api/. Keep each service thin, but make sure each one handles requests through middleware and performs at least one real database query or mutation. Include authentication middleware, role-based access control, audit logging middleware, async payment or settlement jobs, upload and download APIs, risk exposure APIs, a metrics or health endpoint, and local database persistence for organizations, teams, users, accounts, beneficiaries, transfers, risk reviews, and audit records.</pre></details>
+      <details class="assume"><summary>Details: <code>reachctl doctor</code> output from inside the enclave</summary><pre class="doctor">REACHABLE SYSTEM CHECK
+[1/6] System Resources
+Suppressed exception at reachable/core/sysinfo.py:282 [reachable/core/sysinfo.py:270]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;nvidia-smi&#x27;
+Suppressed exception at reachable/core/sysinfo.py:299 [reachable/core/sysinfo.py:283]: URLError: &lt;urlopen error [Errno 111] Connection refused&gt;
+   OS:      Linux x86_64
+   RAM:     7.7GB total, 6.6GB available
+   Disk:    12.3GB free (/root/.reachable)
+   GPU:     None detected
+   Ollama:  not installed
+[2/6] Required Tools
+ Preflight check...
+   git 2.47.3
+   Python 3.12
+   syft 1.42.1
+   grype 0.109.0
+[GUARDDOG] air-gap: top_go_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_npm_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_pypi_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_rubygems_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
+   semgrep 1.180.0
+   guarddog 2.9.0
+   gitleaks 8.30.1
+    Grype vulnerability DB: air-gap, no mirror configured; refresh by snapshot import
+ Preflight passed with warnings
+ All required tools present (with warnings)
+[3/6] Git
+   ✓ git version 2.47.3
+[4/6] LLM Connectivity
+   Choose one of these non-cloud modes:
+     • shared private LLM — OpenAI-compatible endpoint on your intranet/VPC
+     • local desktop LLM — Ollama running on this machine
+   shared private LLM — configured
+     URL: http://mirror:8443
+     Model: claude-opus-5-5
+     Auth: 
+     ✗ Private LLM base URL must use https unless the host is loopback/local-only; Private LLM auth mode must be api_key or mtls
+   local desktop LLM (Ollama) — optional (shared private LLM configured)
+[5/6] Credentials
+Suppressed exception at reachable/core/credentials.py:911 [reachable/core/credentials.py:785]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;ssh&#x27;
+Suppressed exception at reachable/core/credentials.py:1161 [reachable/core/credentials.py:1032]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;gh&#x27;
+   Git preconfigured      — no SSH, helper, or gh CLI
+   GitHub Token           ✗ not configured (and git is not preconfigured)
+   GitHub MCP Token       — not configured (optional MCP context token)
+   Coding agents
+     OpenCode             ✓ cli, config, auth:opencode
+     OpenCode auth/config detected; OpenCode can be selected as a local remediation executor, but Reachable will not reuse or extract agent auth for direct scan AI
+   Direct scan AI         Direct scan AI uses an explicit provider API key or private/local LLM endpoint; coding-agent login tokens are not reused.
+   Anthropic API Key      — not configured (separate direct provider key; pairs well with Claude Code workflows)
+     Set: reachctl doctor set anthropic-api-key
+     Keys: https://console.anthropic.com/settings/keys
+   OpenAI API Key         — not configured (separate direct provider key; pairs well with Codex / OpenAI workflows)
+     Set: reachctl doctor set openai-api-key
+     Keys: https://platform.openai.com/api-keys
+   Groq API Key           — not configured (optional direct provider)
+   Baseten API Key        — not configured (optional evaluation lane)
+   OpenRouter API Key     — not configured (recommended for standard SDLC)
+     Set: reachctl doctor set openrouter-api-key
+     Keys: https://openrouter.ai/settings/keys
+   REACHABLE Token        ✓ valid (encrypted-file)
+     Plan                 Airgap · &lt;demo org&gt; · all signals · unlimited
+
+
+   ⚠ GitHub Token not configured (no preconfigured git either)
+   Fix: reachctl doctor login
+
+   — Residual undocumented discovery capable token  no
+     Please upgrade your model. Undocumented pattern discovery runs only when Claude Sonnet 4.5 or Grok 4.6 is reachable. Configure one funded key: Anthropic (ANTHROPIC_API_KEY) for Sonnet 4.5; OpenRouter (OPENROUTER_API_KEY) with access to anthropic/claude-sonnet-4.5 or x-ai/grok-4.6; or xAI (XAI_API_KEY) for Grok 4.6. --ai-provider does not pin this lane. Groq, Baseten, and the default scan model do not run it. If none of those keys are valid and funded, the undocumented pipeline is skipped. Working pairs: claude/claude-sonnet-4-5-20250929, openrouter/anthropic/claude-sonnet-4.5, openrouter/x-ai/grok-4.6, openai/gpt-5.4, xai/grok-4.6.
+[6/6] Private Registries
+   No package manifests found here — nothing to route
+
+ Doctor complete.</pre></details>
+    </section>
+
+    <section id="tab-remediation" class="tabpanel">
+      <div class="panel">
+        <h2>The fix: before and after</h2>
+        
+    <div class="rsum">
+      <div class="rstat"><span class="rn">5</span><span class="rl">bugs an attacker can reach</span></div>
+      <div class="rarrow">→</div>
+      <div class="rstat"><span class="rn ok">5</span><span class="rl">verified fixed</span></div>
+      <div class="rarrow">→</div>
+      <div class="rstat"><span class="rn ok">0</span><span class="rl">still present</span></div>
+    </div>
+    <p class="psub">Each fix is confirmed by a second scan. Anything the agent did not fix is shown as still present.</p>
+      </div>
+      <div class="panel"><h2>Evidence</h2><ul class="prooflinks"><li><a class="prooflink" href="evidence/before.html">Before: what the scan found</a><span class="psub">The findings in the app before the agent touched it.</span></li><li><a class="prooflink" href="evidence/fixed.html">After: what was fixed</a><span class="psub">Each bug and what happened to it.</span></li><li><a class="prooflink" href="evidence/code-diff-viewer.html">Side-by-side code change</a><span class="psub">The exact lines the agent changed.</span></li><li><a class="prooflink" href="evidence/before-code-viewer.html">Code before</a><span class="psub">Browse the application as it was scanned.</span></li><li><a class="prooflink" href="evidence/after-code-viewer.html">Code after</a><span class="psub">Browse the application after the agent's fix.</span></li></ul></div>
+      <ol class="stages">
+      <li class="stage ok">
+        <div class="num">9</div>
+        <div class="body">
+          <div class="head"><span class="title">REACHABLE scanned the application</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The scan runs offline and separates the bugs an attacker can actually reach from the rest.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Findings</span><span class="cval">7</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable</span><span class="cval">5</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">10</div>
+        <div class="body">
+          <div class="head"><span class="title">Exploitable findings remediated, then published</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">An AI coding agent fixes the bugs an attacker can reach; a second scan confirms it; the result is published to the account.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable findings worked on</span><span class="cval">5</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Confirmed fixed by a second scan</span><span class="cval">5 (0 still present)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Every actionable finding fixed</span><span class="cval">0 still present</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Published to the account</span><span class="cval">sthenos-airgap-demo</span></li></ul>
+        </div>
+      </li>
+      <li class="stage ok">
+        <div class="num">11</div>
+        <div class="body">
+          <div class="head"><span class="title">Results published</span>
+            <span class="badge ok">✓ Done</span></div>
+          <p class="blurb">The scan and the fix are on the Sthenos dashboard, and this status page is public.</p>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Dashboard</span><span class="cval">sthenos-airgap-demo — repo app, scan stored</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Status page</span><span class="cval">https://sthenos-security.github.io/reach-airgap-demo/</span></li></ul>
+        </div>
+      </li>
+      </ol>
+    </section>
+
+    <footer>
+      <p>Every number on this page comes from the run itself; a step with no record shows
+      <em>pending</em>. The sample application is public:
+      <a href="https://github.com/sthenos-security/reach-airgap-demo">github.com/sthenos-security/reach-airgap-demo</a>.</p>
+      <p>Learn more: <a href="https://sthenosec.com/airgap">sthenosec.com/airgap</a> ·
+      Talk to us: <a href="mailto:sales@sthenosec.com">sales@sthenosec.com</a></p>
+      <p class="copy">© 2026 Sthenos Security. All rights reserved.</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.tab');
+      function show(name) {
+        document.querySelectorAll('.tabpanel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + name); });
+        tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.tab === name); });
+        try { localStorage.setItem('agx-tab', name); } catch (e) {}
+      }
+      tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); }); });
+      try { var saved = localStorage.getItem('agx-tab'); if (saved) show(saved); } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
