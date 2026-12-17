@@ -145,17 +145,17 @@
         the fixes; findings without a safe automated fix remain open for human review. This recorded
         run used a controlled gatekeeper for approved security and model services. Every number below
         comes from that run.</p>
-      <div class="kpis"><div class="kpi"><span class="kn">0</span><span class="kl">connections to the internet</span><span class="ks">A live test inside the network fails: there is no way out.</span></div><div class="kpi"><span class="kn">5 of 5</span><span class="kl">exploitable bugs fixed</span><span class="ks">Fixed by an AI coding agent, then proven by a second scan.</span></div><div class="kpi"><span class="kn">2</span><span class="kl">signatures verified on the software</span><span class="ks">Classic + quantum-resistant, checked before anything installs.</span></div></div>
+      <div class="kpis"><div class="kpi"><span class="kn">0</span><span class="kl">connections to the internet</span><span class="ks">A live test inside the network fails: there is no way out.</span></div><div class="kpi"><span class="kn">2 of 10</span><span class="kl">exploitable bugs fixed</span><span class="ks">Fixed by an AI coding agent, then proven by a second scan.</span></div><div class="kpi"><span class="kn">2</span><span class="kl">signatures verified on the software</span><span class="ks">Classic + quantum-resistant, checked before anything installs.</span></div></div>
       <div class="ctas"><a class="cta primary" href="evidence/fixed.html">See what was fixed</a><a class="cta primary" href="evidence/code-diff-viewer.html">See the code change</a><a class="cta" href="https://sthenosec.com/airgap">About REACHABLE Air-Gap</a></div>
     </header>
 
     <div class="secure"><span class="shield">◆</span><div><strong>Air-gap deployed and secure</strong><span>No internet access · signed software checked · delivered encrypted</span></div></div>
 
     <div class="summary">
-      <span class="big"><span class="pill ok">✓ Done</span></span>
+      <span class="big"><span class="pill fail">✕ Failed</span></span>
       <span class="meta">AI model: <code>claude-opus-5-5 (api.anthropic.com), reached only through the gatekeeper</code></span>
       <span class="meta">Connections out: none</span>
-      <span class="meta">Generated 2026-11-02 02:45 UTC</span>
+      <span class="meta">Generated 2026-12-16 01:08 UTC</span>
     </div>
 
     <div class="tabs" role="tablist">
@@ -231,7 +231,7 @@
     <section class="panel">
       <h2>Installed in the enclave</h2>
       <p class="psub">REACHABLE installed from one signed bundle. <b>Signatures checked.</b> <b>No internet.</b></p>
-      <table class="regtable"><thead><tr><th>Component</th><th>Status</th><th>Version</th></tr></thead><tbody><tr><td>REACHABLE</td><td><span class="badge ok">✓ installed</span></td><td><code>REACHABLE 1.0.0b260</code></td></tr><tr><td>AI coding agent (opencode)</td><td><span class="badge ok">✓ installed</span></td><td><code>1.19.4</code></td></tr><tr><td>Gatekeeper (mirror)</td><td><span class="badge ok">✓ installed</span></td><td><code>running</code></td></tr><tr><td>Private npm registry (Verdaccio)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private PyPI registry (pypiserver)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private Go and Maven registry</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr></tbody></table>
+      <table class="regtable"><thead><tr><th>Component</th><th>Status</th><th>Version</th></tr></thead><tbody><tr><td>REACHABLE</td><td><span class="badge ok">✓ installed</span></td><td><code>REACHABLE 1.0.0rc6</code></td></tr><tr><td>AI coding agent (opencode)</td><td><span class="badge ok">✓ installed</span></td><td><code>1.19.4</code></td></tr><tr><td>Gatekeeper (mirror)</td><td><span class="badge ok">✓ installed</span></td><td><code>running</code></td></tr><tr><td>Private npm registry (Verdaccio)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private PyPI registry (pypiserver)</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr><tr><td>Private Go and Maven registry</td><td><span class="badge ok">✓ installed</span></td><td><code>up, serving the enclave</code></td></tr></tbody></table>
     </section>
       <ol class="stages">
       <li class="stage ok">
@@ -267,7 +267,7 @@
           <div class="head"><span class="title">REACHABLE air-gap bundle deployed</span>
             <span class="badge ok">✓ Done</span></div>
           <p class="blurb">The signed software bundle was verified against the pinned root before installing; the licence and the security data rode the mirror.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Bundle signature</span><span class="cval">CI-signed (ECDSA P-384 + ML-DSA-87, CNSA 2.0-aligned), verified against the pinned root; fingerprint ca11af010dab…</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">REACHABLE installed offline</span><span class="cval">REACHABLE 1.0.0b260</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Licence token</span><span class="cval">air-gap plan, signed JWT delivered by the mirror pull and imported in the enclave</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Security data</span><span class="cval">signed snapshot osv-2026-11-01-16</span></li></ul>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Bundle chosen</span><span class="cval">requested v1.0.0rc6, installed REACHABLE 1.0.0rc6</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Bundle signature</span><span class="cval">CI-signed (ECDSA P-384 + ML-DSA-87, CNSA 2.0-aligned), verified against the pinned root; fingerprint 05ccbd4d8968…</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">REACHABLE installed offline</span><span class="cval">REACHABLE 1.0.0rc6</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Licence token</span><span class="cval">air-gap plan, signed JWT delivered by the mirror pull and imported in the enclave</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Security data</span><span class="cval">signed snapshot intel-2026-12-15</span></li></ul>
         </div>
       </li>
       <li class="stage ok">
@@ -288,22 +288,22 @@
           <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Application mounted</span><span class="cval">the public sample application, pinned commit, read-write for the fix</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Origin</span><span class="cval">generated by a coding agent from the prompt below; the demo scans the committed result</span></li></ul>
         </div>
       </li>
-      <li class="stage ok">
+      <li class="stage pending">
         <div class="num">7</div>
         <div class="body">
           <div class="head"><span class="title">Publish channel to Sthenos up</span>
-            <span class="badge ok">✓ Done</span></div>
+            <span class="badge pending">• Pending</span></div>
           <p class="blurb">The mirror proxy that carries results out, signed by the enclave key, to the customer&#x27;s Sthenos account.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror proxy</span><span class="cval">up, listening at http://mirror:8444 (internal network; the enclave&#x27;s airgap.mirror_url)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Enclave key</span><span class="cval">Ed25519, registered with the account; id 1FG_lii546dL…</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Mirror → Sthenos</span><span class="cval">mutually authenticated, mirror-key JWS per request → https://sthenosec.com/api/v1/relay/scans/&lt;org&gt; (scans), /relay/attestations/&lt;org&gt; (fix ledger), /relay/feedback/&lt;org&gt;</span></li></ul>
+          <ul class="passport"><li class="chk pending"><span class="mark">•</span><span class="clabel">Mirror proxy</span><span class="cval">not recorded</span></li></ul>
         </div>
       </li>
-      <li class="stage ok">
+      <li class="stage pending">
         <div class="num">8</div>
         <div class="body">
           <div class="head"><span class="title">Every endpoint in use, answering</span>
-            <span class="badge ok">✓ Done</span></div>
+            <span class="badge pending">• Pending</span></div>
           <p class="blurb">Each address the run depended on, inside the enclave&#x27;s network and at Sthenos, and whether it answered.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://mirror:8443</span><span class="cval">gatekeeper model relay — the enclave&#x27;s only path to the AI model</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://mirror:8444</span><span class="cval">gatekeeper publish proxy — the enclave&#x27;s only path to Sthenos</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-pypi:8080/simple/</span><span class="cval">private pypi registry, 1 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-npm:4873/</span><span class="cval">private npm registry, 156 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry:8080/go</span><span class="cval">private go registry, 28 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/snapshots/&lt;feed&gt;</span><span class="cval">security data in — osv-2026-11-01-16</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/license/current</span><span class="cval">licence in — air-gap plan</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/bundles/&lt;name&gt;</span><span class="cval">signed software in</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/scans/&lt;org&gt;</span><span class="cval">scan out — stored by Sthenos</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/attestations/&lt;org&gt;</span><span class="cval">fix ledger out</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/feedback/&lt;org&gt;</span><span class="cval">finding feedback out</span></li></ul>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://mirror:8443</span><span class="cval">gatekeeper model relay — the enclave&#x27;s only path to the AI model</span></li><li class="chk pending"><span class="mark">•</span><span class="clabel">http://mirror:8444</span><span class="cval">gatekeeper publish proxy — the enclave&#x27;s only path to Sthenos</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-pypi:8080/simple/</span><span class="cval">private pypi registry, 1 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry-npm:4873/</span><span class="cval">private npm registry, 156 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">http://registry:8080/go</span><span class="cval">private go registry, 28 packages</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/snapshots/&lt;feed&gt;</span><span class="cval">security data in — intel-2026-12-15</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/license/current</span><span class="cval">licence in — air-gap plan</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">https://sthenosec.com/api/v1/relay/bundles/&lt;name&gt;</span><span class="cval">signed software in</span></li><li class="chk pending"><span class="mark">•</span><span class="clabel">https://sthenosec.com/api/v1/relay/scans/&lt;org&gt;</span><span class="cval">scan out</span></li><li class="chk pending"><span class="mark">•</span><span class="clabel">https://sthenosec.com/api/v1/relay/attestations/&lt;org&gt;</span><span class="cval">fix ledger out</span></li><li class="chk pending"><span class="mark">•</span><span class="clabel">https://sthenosec.com/api/v1/relay/feedback/&lt;org&gt;</span><span class="cval">finding feedback out</span></li></ul>
         </div>
       </li>
       </ol>
@@ -313,23 +313,22 @@
         <pre class="doctor">Build a fictional treasury operations portal in the current workspace as a small multi-service system. Model it as a multi-org SaaS with organizations, teams, and users. Use a TypeScript and JavaScript admin portal in portal/, a Go API service in payments-api/, a Python worker or service in docs-worker/, and a Java risk API in risk-api/. Keep each service thin, but make sure each one handles requests through middleware and performs at least one real database query or mutation. Include authentication middleware, role-based access control, audit logging middleware, async payment or settlement jobs, upload and download APIs, risk exposure APIs, a metrics or health endpoint, and local database persistence for organizations, teams, users, accounts, beneficiaries, transfers, risk reviews, and audit records.</pre></details>
       <details class="assume"><summary>Details: <code>reachctl doctor</code> output from inside the enclave</summary><pre class="doctor">REACHABLE SYSTEM CHECK
 [1/6] System Resources
-Suppressed exception at reachable/core/sysinfo.py:282 [reachable/core/sysinfo.py:270]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;nvidia-smi&#x27;
-Suppressed exception at reachable/core/sysinfo.py:299 [reachable/core/sysinfo.py:283]: URLError: &lt;urlopen error [Errno 111] Connection refused&gt;
    OS:      Linux x86_64
    RAM:     7.7GB total, 6.6GB available
-   Disk:    12.3GB free (/root/.reachable)
+   Disk:    12.9GB free (/root/.reachable)
    GPU:     None detected
    Ollama:  not installed
+   Runtime: 91 packages, 7872 files
 [2/6] Required Tools
  Preflight check...
    git 2.47.3
    Python 3.12
    syft 1.42.1
    grype 0.109.0
-[GUARDDOG] air-gap: top_go_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
-[GUARDDOG] air-gap: top_npm_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
-[GUARDDOG] air-gap: top_pypi_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
-[GUARDDOG] air-gap: top_rubygems_packages.json is guarddog&#x27;s packaged list, 269 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_go_packages.json is guarddog&#x27;s packaged list, 313 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_npm_packages.json is guarddog&#x27;s packaged list, 313 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_pypi_packages.json is guarddog&#x27;s packaged list, 313 days old; network refresh disabled (a newer bundle updates it)
+[GUARDDOG] air-gap: top_rubygems_packages.json is guarddog&#x27;s packaged list, 313 days old; network refresh disabled (a newer bundle updates it)
    semgrep 1.180.0
    guarddog 2.9.0
    gitleaks 8.30.1
@@ -349,8 +348,7 @@ Suppressed exception at reachable/core/sysinfo.py:299 [reachable/core/sysinfo.py
      ✗ Private LLM base URL must use https unless the host is loopback/local-only; Private LLM auth mode must be api_key or mtls
    local desktop LLM (Ollama) — optional (shared private LLM configured)
 [5/6] Credentials
-Suppressed exception at reachable/core/credentials.py:911 [reachable/core/credentials.py:785]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;ssh&#x27;
-Suppressed exception at reachable/core/credentials.py:1161 [reachable/core/credentials.py:1032]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;gh&#x27;
+Suppressed exception at reachable/core/credentials.py:1133 [reachable/core/credentials.py:785]: FileNotFoundError: [Errno 2] No such file or directory: &#x27;ssh&#x27; (raised in _execute_child at /usr/local/lib/python3.12/subprocess.py:1955)
    Git preconfigured      — no SSH, helper, or gh CLI
    GitHub Token           ✗ not configured (and git is not preconfigured)
    GitHub MCP Token       — not configured (optional MCP context token)
@@ -377,7 +375,7 @@ Suppressed exception at reachable/core/credentials.py:1161 [reachable/core/crede
    Fix: reachctl doctor login
 
    — Residual undocumented discovery capable token  no
-     Please upgrade your model. Undocumented pattern discovery runs only when Claude Sonnet 4.5 or Grok 4.6 is reachable. Configure one funded key: Anthropic (ANTHROPIC_API_KEY) for Sonnet 4.5; OpenRouter (OPENROUTER_API_KEY) with access to anthropic/claude-sonnet-4.5 or x-ai/grok-4.6; or xAI (XAI_API_KEY) for Grok 4.6. --ai-provider does not pin this lane. Groq, Baseten, and the default scan model do not run it. If none of those keys are valid and funded, the undocumented pipeline is skipped. Working pairs: claude/claude-sonnet-4-5-20250929, openrouter/anthropic/claude-sonnet-4.5, openrouter/x-ai/grok-4.6, openai/gpt-5.4, xai/grok-4.6.
+     Please upgrade your model. Undocumented pattern discovery runs on Claude Opus 5.5 (Anthropic ANTHROPIC_API_KEY, or OpenRouter OPENROUTER_API_KEY with access to anthropic/claude-opus-5.5) or OpenAI gpt-5.4 (OPENAI_API_KEY). --ai-provider does not pin this lane. xAI, Groq, Baseten, and the default scan model do not run it. If no listed key is valid and funded, the undocumented pipeline is skipped. Working pairs: claude/claude-opus-5-5, openrouter/anthropic/claude-opus-5.5, openai/gpt-5.6-terra.
 [6/6] Private Registries
    No package manifests found here — nothing to route
 
@@ -389,11 +387,11 @@ Suppressed exception at reachable/core/credentials.py:1161 [reachable/core/crede
         <h2>The fix: before and after</h2>
         
     <div class="rsum">
-      <div class="rstat"><span class="rn">5</span><span class="rl">bugs an attacker can reach</span></div>
+      <div class="rstat"><span class="rn">2</span><span class="rl">bugs an attacker can reach</span></div>
       <div class="rarrow">→</div>
-      <div class="rstat"><span class="rn ok">5</span><span class="rl">verified fixed</span></div>
+      <div class="rstat"><span class="rn ok">2</span><span class="rl">verified fixed</span></div>
       <div class="rarrow">→</div>
-      <div class="rstat"><span class="rn ok">0</span><span class="rl">still present</span></div>
+      <div class="rstat"><span class="rn warn">8</span><span class="rl">still present</span></div>
     </div>
     <p class="psub">Each fix is confirmed by a second scan. Anything the agent did not fix is shown as still present.</p>
       </div>
@@ -405,25 +403,25 @@ Suppressed exception at reachable/core/credentials.py:1161 [reachable/core/crede
           <div class="head"><span class="title">REACHABLE scanned the application</span>
             <span class="badge ok">✓ Done</span></div>
           <p class="blurb">The scan runs offline and separates the bugs an attacker can actually reach from the rest.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Findings</span><span class="cval">7</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable</span><span class="cval">5</span></li></ul>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Findings</span><span class="cval">119</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable</span><span class="cval">2</span></li></ul>
         </div>
       </li>
-      <li class="stage ok">
+      <li class="stage fail">
         <div class="num">10</div>
         <div class="body">
           <div class="head"><span class="title">Exploitable findings remediated, then published</span>
-            <span class="badge ok">✓ Done</span></div>
+            <span class="badge fail">✕ Failed</span></div>
           <p class="blurb">An AI coding agent fixes the bugs an attacker can reach; a second scan confirms it; the result is published to the account.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable findings worked on</span><span class="cval">5</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Confirmed fixed by a second scan</span><span class="cval">5 (0 still present)</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Every actionable finding fixed</span><span class="cval">0 still present</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Published to the account</span><span class="cval">sthenos-airgap-demo</span></li></ul>
+          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Exploitable findings worked on</span><span class="cval">10</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Confirmed fixed by a second scan</span><span class="cval">2 (8 still present)</span></li><li class="chk fail"><span class="mark">✕</span><span class="clabel">Every actionable finding fixed</span><span class="cval">8 still present</span></li><li class="chk pending"><span class="mark">•</span><span class="clabel">Published to the account</span><span class="cval">the Sthenos account</span></li></ul>
         </div>
       </li>
-      <li class="stage ok">
+      <li class="stage pending">
         <div class="num">11</div>
         <div class="body">
           <div class="head"><span class="title">Results published</span>
-            <span class="badge ok">✓ Done</span></div>
+            <span class="badge pending">• Pending</span></div>
           <p class="blurb">The scan and the fix are on the Sthenos dashboard, and this status page is public.</p>
-          <ul class="passport"><li class="chk ok"><span class="mark">✓</span><span class="clabel">Dashboard</span><span class="cval">sthenos-airgap-demo — repo app, scan stored</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Status page</span><span class="cval">https://sthenos-security.github.io/reach-airgap-demo/</span></li></ul>
+          <ul class="passport"><li class="chk pending"><span class="mark">•</span><span class="clabel">Dashboard</span><span class="cval">— — repo —, scan stored</span></li><li class="chk ok"><span class="mark">✓</span><span class="clabel">Status page</span><span class="cval">https://sthenos-security.github.io/reach-airgap-demo/</span></li></ul>
         </div>
       </li>
       </ol>

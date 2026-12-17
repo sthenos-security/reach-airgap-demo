@@ -90,10 +90,10 @@
   <header>
     <p class="back"><a href="../index.html">&larr; Back to demo status</a></p>
     <h1>Code after remediation</h1>
-    <p>22 files from the application.</p>
+    <p>21 files from the application.</p>
   </header>
   <main>
-    <nav><a href="#file-1">.gitignore</a><a href="#file-2">PROMPT.md</a><a href="#file-3">README.md</a><a href="#file-4">docs-worker/app.py</a><a href="#file-5">docs-worker/requirements.txt</a><a href="#file-6">docs-worker/test_app.py</a><a href="#file-7">payments-api/go.mod</a><a href="#file-8">payments-api/go.sum</a><a href="#file-9">payments-api/main.go</a><a href="#file-10">portal/package-lock.json</a><a href="#file-11">portal/package.json</a><a href="#file-12">portal/public/app.js</a><a href="#file-13">portal/public/index.html</a><a href="#file-14">portal/public/styles.css</a><a href="#file-15">portal/src/db.ts</a><a href="#file-16">portal/src/middleware.ts</a><a href="#file-17">portal/src/server.ts</a><a href="#file-18">portal/tsconfig.json</a><a href="#file-19">risk-api/README.md</a><a href="#file-20">risk-api/src/com/sthenos/treasury/RiskApi.java</a><a href="#file-21">scripts/bootstrap.py</a><a href="#file-22">scripts/schema.sql</a></nav>
+    <nav><a href="#file-1">.gitignore</a><a href="#file-2">PROMPT.md</a><a href="#file-3">README.md</a><a href="#file-4">docs-worker/app.py</a><a href="#file-5">docs-worker/requirements.txt</a><a href="#file-6">payments-api/go.mod</a><a href="#file-7">payments-api/go.sum</a><a href="#file-8">payments-api/main.go</a><a href="#file-9">portal/package-lock.json</a><a href="#file-10">portal/package.json</a><a href="#file-11">portal/public/app.js</a><a href="#file-12">portal/public/index.html</a><a href="#file-13">portal/public/styles.css</a><a href="#file-14">portal/src/db.ts</a><a href="#file-15">portal/src/middleware.ts</a><a href="#file-16">portal/src/server.ts</a><a href="#file-17">portal/tsconfig.json</a><a href="#file-18">risk-api/README.md</a><a href="#file-19">risk-api/src/com/sthenos/treasury/RiskApi.java</a><a href="#file-20">scripts/bootstrap.py</a><a href="#file-21">scripts/schema.sql</a></nav>
     <div class="content">
             <section id="file-1" class="file">
               <h2>.gitignore</h2>
@@ -246,32 +246,17 @@ ROLE_RANK = {
 }
 
 
-def resolve_db_path(db_path: Path) -&gt; Path:
-    &quot;&quot;&quot;Resolve the configured database path, following symlinks, and refuse it
-    if the resolved file escapes its configured directory (CWE-59).&quot;&quot;&quot;
-    db_path = Path(db_path)
-    db_path.parent.mkdir(parents=True, exist_ok=True)
-    trusted_dir = db_path.parent.resolve()
-    resolved = (trusted_dir / db_path.name).resolve()
-    if resolved.parent != trusted_dir or not resolved.is_relative_to(trusted_dir):
-        raise PermissionError(&quot;database path resolves outside its configured directory&quot;)
-    return resolved
-
-
 def connect() -&gt; sqlite3.Connection:
-    conn = sqlite3.connect(resolve_db_path(DB_PATH))
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute(&quot;PRAGMA foreign_keys = ON&quot;)
     return conn
 
 
 def init_db() -&gt; None:
-    schema_root = (ROOT / &quot;scripts&quot;).resolve()
-    schema_path = SCHEMA_PATH.resolve()
-    if not schema_path.is_relative_to(schema_root):
-        raise PermissionError(&quot;schema path resolves outside the scripts directory&quot;)
     with connect() as conn:
-        conn.executescript(schema_path.read_text())
+        conn.executescript(SCHEMA_PATH.read_text())
     UPLOAD_ROOT.mkdir(parents=True, exist_ok=True)
 
 
@@ -638,51 +623,6 @@ PyYAML==6.0.1
             </section>
             
             <section id="file-6" class="file">
-              <h2>docs-worker/test_app.py</h2>
-              
-              <pre><code>import tempfile
-import unittest
-from pathlib import Path
-
-import app
-
-
-class ResolveDbPathTest(unittest.TestCase):
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.base = Path(self._tmp.name)
-
-    def tearDown(self):
-        self._tmp.cleanup()
-
-    def test_regular_path_is_accepted(self):
-        db_path = self.base / &quot;data&quot; / &quot;treasury.db&quot;
-        resolved = app.resolve_db_path(db_path)
-        self.assertEqual(resolved, (self.base / &quot;data&quot;).resolve() / &quot;treasury.db&quot;)
-
-    def test_symlink_escaping_directory_is_rejected(self):
-        outside = self.base / &quot;outside&quot; / &quot;secret.db&quot;
-        outside.parent.mkdir()
-        outside.write_text(&quot;inert&quot;)
-        data_dir = self.base / &quot;data&quot;
-        data_dir.mkdir()
-        (data_dir / &quot;treasury.db&quot;).symlink_to(outside)
-        with self.assertRaises(PermissionError):
-            app.resolve_db_path(data_dir / &quot;treasury.db&quot;)
-
-    def test_traversal_name_is_rejected(self):
-        data_dir = self.base / &quot;data&quot;
-        data_dir.mkdir()
-        with self.assertRaises(PermissionError):
-            app.resolve_db_path(data_dir / &quot;sub&quot; / &quot;..&quot;)
-
-
-if __name__ == &quot;__main__&quot;:
-    unittest.main()
-</code></pre>
-            </section>
-            
-            <section id="file-7" class="file">
               <h2>payments-api/go.mod</h2>
               
               <pre><code>module treasury-payments-api
@@ -706,7 +646,7 @@ require (
 </code></pre>
             </section>
             
-            <section id="file-8" class="file">
+            <section id="file-7" class="file">
               <h2>payments-api/go.sum</h2>
               
               <pre><code>github.com/dustin/go-humanize v1.0.1 h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
@@ -759,7 +699,7 @@ modernc.org/token v1.1.0/go.mod h1:UGzOrNV1mAFSEB63lOFHIpNRUVMvYTc6yu1SMY/XTDM=
 </code></pre>
             </section>
             
-            <section id="file-9" class="file">
+            <section id="file-8" class="file">
               <h2>payments-api/main.go</h2>
               
               <pre><code>package main
@@ -1363,7 +1303,7 @@ func nullText(value sql.NullString) string {
 </code></pre>
             </section>
             
-            <section id="file-10" class="file">
+            <section id="file-9" class="file">
               <h2>portal/package-lock.json</h2>
               
               <pre><code>{
@@ -1379,7 +1319,7 @@ func nullText(value sql.NullString) string {
         &quot;better-sqlite3&quot;: &quot;^11.10.0&quot;,
         &quot;express&quot;: &quot;^4.19.2&quot;,
         &quot;helmet&quot;: &quot;8.3.0&quot;,
-        &quot;morgan&quot;: &quot;1.12.1&quot;
+        &quot;morgan&quot;: &quot;^1.10.0&quot;
       },
       &quot;devDependencies&quot;: {
         &quot;@types/better-sqlite3&quot;: &quot;^7.6.11&quot;,
@@ -2759,9 +2699,10 @@ func nullText(value sql.NullString) string {
       &quot;license&quot;: &quot;MIT&quot;
     },
     &quot;node_modules/morgan&quot;: {
-      &quot;version&quot;: &quot;1.12.1&quot;,
-      &quot;resolved&quot;: &quot;http://registry-npm:4873/morgan/-/morgan-1.12.1.tgz&quot;,
-      &quot;integrity&quot;: &quot;sha512-tljKC0ex20AjO58Ob/eZ53JloycbVswbVNCHx6V6VLGzqt/w8dIynVGL0G8qVjNKwiA7sYSogCrN6QtJ82IV+g==&quot;,
+      &quot;version&quot;: &quot;1.11.0&quot;,
+      &quot;resolved&quot;: &quot;https://registry.npmjs.org/morgan/-/morgan-1.11.0.tgz&quot;,
+      &quot;integrity&quot;: &quot;sha512-zSkVu3t18r39pw4ixfBKvfZi3y2UOqr7d4WYwcj3m8nXpEQK4rPO6GLzs/CExoRgmX3y9EjmmcXqv6jq0SK46g==&quot;,
+      &quot;license&quot;: &quot;MIT&quot;,
       &quot;dependencies&quot;: {
         &quot;basic-auth&quot;: &quot;~2.0.1&quot;,
         &quot;debug&quot;: &quot;2.6.9&quot;,
@@ -3365,7 +3306,7 @@ func nullText(value sql.NullString) string {
 </code></pre>
             </section>
             
-            <section id="file-11" class="file">
+            <section id="file-10" class="file">
               <h2>portal/package.json</h2>
               
               <pre><code>{
@@ -3383,7 +3324,7 @@ func nullText(value sql.NullString) string {
     &quot;better-sqlite3&quot;: &quot;^11.10.0&quot;,
     &quot;express&quot;: &quot;^4.19.2&quot;,
     &quot;helmet&quot;: &quot;8.3.0&quot;,
-    &quot;morgan&quot;: &quot;1.12.1&quot;
+    &quot;morgan&quot;: &quot;^1.10.0&quot;
   },
   &quot;devDependencies&quot;: {
     &quot;@types/better-sqlite3&quot;: &quot;^7.6.11&quot;,
@@ -3397,7 +3338,7 @@ func nullText(value sql.NullString) string {
 </code></pre>
             </section>
             
-            <section id="file-12" class="file">
+            <section id="file-11" class="file">
               <h2>portal/public/app.js</h2>
               
               <pre><code>const userSelect = document.querySelector(&quot;#userId&quot;);
@@ -3513,15 +3454,14 @@ function renderAudit(records) {
 }
 
 function table(headers, rows, pillColumns = []) {
-  // Build the table with DOM APIs and textContent so API-supplied values are
-  // never parsed as HTML.
+  // Built with DOM APIs and textContent so API-supplied values are never parsed as HTML.
   if (!rows.length) {
     const list = document.createElement(&quot;div&quot;);
     list.className = &quot;list&quot;;
     const empty = document.createElement(&quot;div&quot;);
     empty.className = &quot;subtle&quot;;
     empty.textContent = &quot;No records&quot;;
-    list.append(empty);
+    list.appendChild(empty);
     return list;
   }
   const tableEl = document.createElement(&quot;table&quot;);
@@ -3529,7 +3469,7 @@ function table(headers, rows, pillColumns = []) {
   for (const header of headers) {
     const th = document.createElement(&quot;th&quot;);
     th.textContent = String(header);
-    headRow.append(th);
+    headRow.appendChild(th);
   }
   const body = tableEl.createTBody();
   for (const row of rows) {
@@ -3540,7 +3480,7 @@ function table(headers, rows, pillColumns = []) {
         const pill = document.createElement(&quot;span&quot;);
         pill.className = &quot;pill&quot;;
         pill.textContent = String(cell);
-        td.append(pill);
+        td.appendChild(pill);
       } else {
         td.textContent = String(cell);
       }
@@ -3563,7 +3503,7 @@ loadDashboard();
 </code></pre>
             </section>
             
-            <section id="file-13" class="file">
+            <section id="file-12" class="file">
               <h2>portal/public/index.html</h2>
               
               <pre><code>&lt;!doctype html&gt;
@@ -3645,7 +3585,7 @@ loadDashboard();
 </code></pre>
             </section>
             
-            <section id="file-14" class="file">
+            <section id="file-13" class="file">
               <h2>portal/public/styles.css</h2>
               
               <pre><code>:root {
@@ -3893,7 +3833,7 @@ th {
 </code></pre>
             </section>
             
-            <section id="file-15" class="file">
+            <section id="file-14" class="file">
               <h2>portal/src/db.ts</h2>
               
               <pre><code>import Database from &quot;better-sqlite3&quot;;
@@ -3963,7 +3903,7 @@ export function audit(input: {
 </code></pre>
             </section>
             
-            <section id="file-16" class="file">
+            <section id="file-15" class="file">
               <h2>portal/src/middleware.ts</h2>
               
               <pre><code>import type { NextFunction, Request, Response } from &quot;express&quot;;
@@ -4052,7 +3992,7 @@ function routeAction(req: Request) {
 </code></pre>
             </section>
             
-            <section id="file-17" class="file">
+            <section id="file-16" class="file">
               <h2>portal/src/server.ts</h2>
               
               <pre><code>import express from &quot;express&quot;;
@@ -4198,7 +4138,7 @@ app.listen(port, () =&gt; {
 </code></pre>
             </section>
             
-            <section id="file-18" class="file">
+            <section id="file-17" class="file">
               <h2>portal/tsconfig.json</h2>
               
               <pre><code>{
@@ -4219,7 +4159,7 @@ app.listen(port, () =&gt; {
 </code></pre>
             </section>
             
-            <section id="file-19" class="file">
+            <section id="file-18" class="file">
               <h2>risk-api/README.md</h2>
               
               <pre><code># Treasury Risk API
@@ -4251,7 +4191,7 @@ Environment variables:
 </code></pre>
             </section>
             
-            <section id="file-20" class="file">
+            <section id="file-19" class="file">
               <h2>risk-api/src/com/sthenos/treasury/RiskApi.java</h2>
               
               <pre><code>package com.sthenos.treasury;
@@ -4537,7 +4477,7 @@ public final class RiskApi {
 </code></pre>
             </section>
             
-            <section id="file-21" class="file">
+            <section id="file-20" class="file">
               <h2>scripts/bootstrap.py</h2>
               
               <pre><code>from pathlib import Path
@@ -4562,7 +4502,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre>
             </section>
             
-            <section id="file-22" class="file">
+            <section id="file-21" class="file">
               <h2>scripts/schema.sql</h2>
               
               <pre><code>PRAGMA foreign_keys = ON;
